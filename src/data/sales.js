@@ -8,9 +8,9 @@ export const sales = [
     table: 'Mesa 3',
     status: 'Pagada',
     items: [
-      { productId: 'p1', name: 'Taco al pastor', price: 18, qty: 6 },
-      { productId: 'p5', name: 'Gringa', price: 55, qty: 1 },
-      { productId: 'p8', name: 'Agua de horchata', price: 25, qty: 2 },
+      { productId: 'p2', name: 'Taco de adobada', price: 17, qty: 6 },
+      { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 1 },
+      { productId: 'p11', name: 'Agua de jamaica (litro)', price: 30, qty: 1 },
     ],
   },
   {
@@ -20,8 +20,8 @@ export const sales = [
     table: 'Para llevar',
     status: 'Pagada',
     items: [
-      { productId: 'p2', name: 'Taco de asada', price: 22, qty: 10 },
-      { productId: 'p12', name: 'Guacamole', price: 35, qty: 1 },
+      { productId: 'p1', name: 'Taco de bistec', price: 17, qty: 10 },
+      { productId: 'p15', name: 'Orden de cebollitas', price: 20, qty: 1 },
     ],
   },
   {
@@ -31,8 +31,8 @@ export const sales = [
     table: 'Mesa 1',
     status: 'Pagada',
     items: [
-      { productId: 'p3', name: 'Taco de suadero', price: 20, qty: 4 },
-      { productId: 'p10', name: 'Refresco', price: 28, qty: 2 },
+      { productId: 'p6', name: 'Taco de tripa', price: 19, qty: 4 },
+      { productId: 'p13', name: 'Refresco 355 ml', price: 25, qty: 2 },
     ],
   },
   {
@@ -41,7 +41,7 @@ export const sales = [
     payment: 'Transferencia',
     table: 'Mesa 5',
     status: 'Cancelada',
-    items: [{ productId: 'p6', name: 'Volcán', price: 35, qty: 3 }],
+    items: [{ productId: 'p8', name: 'Quesadilla', price: 17, qty: 3 }],
   },
   {
     id: 'V-0124',
@@ -50,9 +50,9 @@ export const sales = [
     table: 'Mesa 2',
     status: 'Pagada',
     items: [
-      { productId: 'p1', name: 'Taco al pastor', price: 18, qty: 12 },
-      { productId: 'p9', name: 'Agua de jamaica', price: 25, qty: 3 },
-      { productId: 'p11', name: 'Orden de cebollitas', price: 30, qty: 1 },
+      { productId: 'p2', name: 'Taco de adobada', price: 17, qty: 12 },
+      { productId: 'p10', name: 'Agua de jamaica (medio litro)', price: 20, qty: 3 },
+      { productId: 'p15', name: 'Orden de cebollitas', price: 20, qty: 1 },
     ],
   },
   {
@@ -62,17 +62,18 @@ export const sales = [
     table: 'Para llevar',
     status: 'Pagada',
     items: [
-      { productId: 'p7', name: 'Quesadilla', price: 40, qty: 2 },
-      { productId: 'p2', name: 'Taco de asada', price: 22, qty: 5 },
+      { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 2 },
+      { productId: 'p5', name: 'Taco de cabeza', price: 17, qty: 5 },
+      { productId: 'p14', name: 'Refresco 500 ml', price: 30, qty: 1 },
     ],
   },
 ];
 
 // Carrito de ejemplo para la pantalla Vender.
 export const sampleCart = [
-  { productId: 'p1', name: 'Taco al pastor', price: 18, qty: 5 },
-  { productId: 'p5', name: 'Gringa', price: 55, qty: 1 },
-  { productId: 'p9', name: 'Agua de jamaica', price: 25, qty: 2 },
+  { productId: 'p1', name: 'Taco de bistec', price: 17, qty: 5 },
+  { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 1 },
+  { productId: 'p11', name: 'Agua de jamaica (litro)', price: 30, qty: 1 },
 ];
 
 // Datos de ejemplo para Reportes.
@@ -87,9 +88,9 @@ export const weeklySales = [
 ];
 
 export const topProducts = [
-  { name: 'Taco al pastor', qty: 482, total: 8676 },
-  { name: 'Taco de asada', qty: 315, total: 6930 },
-  { name: 'Gringa', qty: 96, total: 5280 },
-  { name: 'Agua de horchata', qty: 140, total: 3500 },
-  { name: 'Taco de suadero', qty: 150, total: 3000 },
+  { name: 'Taco de adobada', qty: 482, total: 8194 },
+  { name: 'Taco de bistec', qty: 315, total: 5355 },
+  { name: 'Quesadilla con carne', qty: 140, total: 3500 },
+  { name: 'Agua de jamaica (litro)', qty: 96, total: 2880 },
+  { name: 'Taco de tripa', qty: 150, total: 2850 },
 ];

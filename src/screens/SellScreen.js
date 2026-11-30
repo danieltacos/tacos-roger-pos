@@ -8,7 +8,7 @@ import { formatCurrency, cartTotal } from '../utils/format';
 import { comingSoon } from '../utils/placeholder';
 
 export default function SellScreen() {
-  const { products, categories, cart, paymentMethods } = useApp();
+  const { products, categories, categoryEmoji, cart, paymentMethods } = useApp();
   // Estado solo visual (filtro y método de pago seleccionados).
   const [category, setCategory] = useState('Todos');
   const [payment, setPayment] = useState(paymentMethods[0]);
@@ -79,7 +79,7 @@ export default function SellScreen() {
                   <Text style={styles.qtyText}>{inCart.qty}</Text>
                 </View>
               ) : null}
-              <Text style={styles.emoji}>{p.emoji}</Text>
+              <Text style={styles.emoji}>{categoryEmoji[p.category]}</Text>
               <Text style={styles.tileName} numberOfLines={2}>
                 {p.name}
               </Text>

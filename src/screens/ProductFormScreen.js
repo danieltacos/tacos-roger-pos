@@ -4,17 +4,65 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer, Header, Card, FormField, Chip, Button } from '../components';
 import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
-import { comingSoon } from '../utils/placeholder';
+import { formatCurrency } from '../utils/format';
+import { validateProduct, parsePrice } from '../utils/validation';
+import { confirmAction } from '../utils/placeholder';
 
 export default function ProductFormScreen({ navigation, route }) {
-  const { products, categories } = useApp();
+  const { products, productCategories, categoryEmoji, addProduct, updateProduct, deleteProduct } = useApp();
   const insets = useSafeAreaInsets();
-  const product = products.find((p) => p.id === route.params?.productId);
-  const editing = Boolean(product);
+  const productId = route.params?.productId;
+  const product = products.find((p) => p.id === productId);
+  const editing = Boolean(productId);
 
-  // Estado solo visual; todavía no se guarda nada.
-  const [category, setCategory] = useState(product?.category ?? 'Tacos');
+  const [name, setName] = useState(product?.name ?? '');
+  const [price, setPrice] = useState(product ? String(product.price) : '');
+  const [category, setCategory] = useState(product?.category ?? route.params?.category ?? productCategories[0]);
   const [available, setAvailable] = useState(product?.available ?? true);
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  // Después del primer intento de guardar, revalida mientras el usuario escribe.
+  const revalidate = (next) => {
+    if (submitted) setErrors(validateProduct({ name, price, ...next }));
+  };
+
+  const handleSave = () => {
+    setSubmitted(true);
+    const found = validateProduct({ name, price });
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    const data = { name: name.trim(), price: parsePrice(price), category, available };
+    if (editing) {
+      updateProduct(productId, data);
+    } else {
+      addProduct(data);
+    }
+    navigation.goBack();
+  };
+
+  const handleDelete = () => {
+    confirmAction({
+      title: 'Eliminar producto',
+      message: `¿Seguro que quieres eliminar "${product.name}" del menú? Esta acción no se puede deshacer.`,
+      onConfirm: () => {
+        deleteProduct(productId);
+        navigation.goBack();
+      },
+    });
+  };
+
+  // El producto se eliminó mientras esta pantalla estaba abierta.
+  if (editing && !product) {
+    return (
+      <ScreenContainer header={<Header title="Producto no encontrado" onBack={navigation.goBack} />}>
+        <Text style={styles.empty}>Este producto ya no existe en el menú.</Text>
+      </ScreenContainer>
+    );
+  }
+
+  const previewPrice = parsePrice(price);
 
   return (
     <ScreenContainer
@@ -28,52 +76,80 @@ export default function ProductFormScreen({ navigation, route }) {
       footer={
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
           {editing ? (
-            <Button
-              title="Eliminar"
-              icon="trash-outline"
-              variant="danger"
-              style={styles.flex}
-              onPress={() => comingSoon('Eliminar producto')}
-            />
+            <Button title="Eliminar" icon="trash-outline" variant="danger" style={styles.flex} onPress={handleDelete} />
           ) : null}
-          <Button title="Guardar" icon="checkmark" style={styles.flex} onPress={navigation.goBack} />
+          <Button
+            title={editing ? 'Guardar' : 'Agregar'}
+            icon="checkmark"
+            style={styles.flex}
+            onPress={handleSave}
+          />
         </View>
       }
     >
       <Card style={styles.preview}>
-        <Text style={styles.previewEmoji}>{product?.emoji ?? '🌮'}</Text>
-        <Text style={styles.previewHint}>Toca para cambiar ícono</Text>
+        <Text style={styles.previewEmoji}>{categoryEmoji[category]}</Text>
+        <View style={styles.flex}>
+          <Text style={styles.previewName} numberOfLines={2}>
+            {name.trim() || 'Nombre del producto'}
+          </Text>
+          <Text style={styles.previewMeta}>
+            {category} · {available ? 'Disponible' : 'Agotado'}
+          </Text>
+        </View>
+        <Text style={styles.previewPrice}>
+          {previewPrice > 0 ? formatCurrency(previewPrice) : '$—'}
+        </Text>
       </Card>
 
-      <FormField label="Nombre" placeholder="Ej. Taco al pastor" defaultValue={product?.name} />
       <FormField
-        label="Precio"
+        label="Nombre *"
+        placeholder="Ej. Taco de bistec"
+        value={name}
+        onChangeText={(text) => {
+          setName(text);
+          revalidate({ name: text });
+        }}
+        error={errors.name}
+        autoCapitalize="sentences"
+        returnKeyType="next"
+      />
+
+      <View style={styles.group}>
+        <Text style={styles.label}>Categoría</Text>
+        <View style={styles.chips}>
+          {productCategories.map((c) => (
+            <Chip key={c} label={`${categoryEmoji[c]} ${c}`} selected={category === c} onPress={() => setCategory(c)} />
+          ))}
+        </View>
+      </View>
+
+      <FormField
+        label="Precio *"
         placeholder="0.00"
         keyboardType="decimal-pad"
-        defaultValue={product ? String(product.price) : ''}
-        hint="Precio de venta con IVA incluido"
+        value={price}
+        onChangeText={(text) => {
+          setPrice(text);
+          revalidate({ price: text });
+        }}
+        error={errors.price}
+        hint="Precio de venta en pesos, con IVA incluido"
       />
-      <FormField label="Descripción" placeholder="Opcional" multiline style={styles.multiline} />
-
-      <Text style={styles.label}>Categoría</Text>
-      <View style={styles.chips}>
-        {categories
-          .filter((c) => c !== 'Todos')
-          .map((c) => (
-            <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
-          ))}
-      </View>
 
       <Card style={styles.switchRow}>
         <View style={styles.flex}>
           <Text style={styles.switchTitle}>Disponible</Text>
-          <Text style={styles.switchHint}>Si está apagado aparece como agotado</Text>
+          <Text style={styles.switchHint}>
+            {available ? 'Se puede vender' : 'Aparece como agotado y no se puede vender'}
+          </Text>
         </View>
         <Switch
           value={available}
           onValueChange={setAvailable}
           trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
           thumbColor="#FFF"
+          activeThumbColor="#FFF" // solo web
         />
       </Card>
     </ScreenContainer>
@@ -82,10 +158,13 @@ export default function ProductFormScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  preview: { alignItems: 'center', gap: spacing.xs },
-  previewEmoji: { fontSize: 56 },
-  previewHint: { color: colors.textMuted, fontSize: 12 },
-  multiline: {},
+  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  preview: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  previewEmoji: { fontSize: 40 },
+  previewName: { color: colors.text, fontWeight: '800', fontSize: 16 },
+  previewMeta: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  previewPrice: { color: colors.primary, fontWeight: '900', fontSize: 18 },
+  group: { gap: spacing.xs },
   label: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

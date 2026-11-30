@@ -10,3 +10,15 @@ export const comingSoon = (what = 'Esta función') => {
     Alert.alert('Próximamente', message);
   }
 };
+
+// Pide confirmación antes de una acción destructiva. Llama onConfirm si el usuario acepta.
+export const confirmAction = ({ title, message, confirmLabel = 'Eliminar', onConfirm }) => {
+  if (Platform.OS === 'web') {
+    if (globalThis.confirm?.(`${title}\n\n${message}`)) onConfirm();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: 'Cancelar', style: 'cancel' },
+    { text: confirmLabel, style: 'destructive', onPress: onConfirm },
+  ]);
+};
