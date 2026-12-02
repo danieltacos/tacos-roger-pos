@@ -203,7 +203,7 @@ export default function OrderSheet({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)' },
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.overlay },
   sheet: {
     marginTop: 'auto',
     maxHeight: '92%',

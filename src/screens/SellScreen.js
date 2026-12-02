@@ -149,7 +149,7 @@ export default function SellScreen() {
               </View>
               <Text style={styles.barText}>Ver pedido y cobrar</Text>
               <Text style={styles.barTotal}>{formatCurrency(total)}</Text>
-              <Ionicons name="chevron-up" size={18} color="#FFF" />
+              <Ionicons name="chevron-up" size={18} color={colors.onPrimary} />
             </Pressable>
           </View>
         ) : null
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  barCountText: { color: '#FFF', fontWeight: '900' },
-  barText: { color: '#FFF', fontWeight: '800', fontSize: 16, flex: 1 },
-  barTotal: { color: '#FFF', fontWeight: '900', fontSize: 17 },
+  barCountText: { color: colors.onPrimary, fontWeight: '900' },
+  barText: { color: colors.onPrimary, fontWeight: '800', fontSize: 16, flex: 1 },
+  barTotal: { color: colors.onPrimary, fontWeight: '900', fontSize: 17 },
 });

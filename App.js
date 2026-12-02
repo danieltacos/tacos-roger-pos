@@ -10,7 +10,7 @@ export default function App() {
       <AppProvider fallback={<LoadingScreen />}>
         <AppNavigator />
       </AppProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

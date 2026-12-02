@@ -63,7 +63,7 @@ export default function HomeScreen({ navigation }) {
       <Card style={styles.hero} onPress={() => navigation.navigate(ROUTES.SALES)}>
         <View style={styles.heroTop}>
           <Text style={styles.heroLabel}>Ventas de hoy</Text>
-          <Ionicons name="chevron-forward" size={18} color="#FFE3D1" />
+          <Ionicons name="chevron-forward" size={18} color={colors.onPrimaryMuted} />
         </View>
         <Text style={styles.heroValue}>{formatCurrency(today.total)}</Text>
         <Text style={styles.heroMeta}>
@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { backgroundColor: colors.primaryDark, borderColor: colors.primary, gap: 2 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroLabel: { color: '#FFE3D1', fontSize: 14, fontWeight: '600' },
-  heroValue: { color: '#FFFFFF', fontSize: 36, fontWeight: '900' },
-  heroMeta: { color: '#FFE3D1', fontSize: 13 },
+  heroLabel: { color: colors.onPrimaryMuted, fontSize: 14, fontWeight: '600' },
+  heroValue: { color: colors.onPrimary, fontSize: 36, fontWeight: '900' },
+  heroMeta: { color: colors.onPrimaryMuted, fontSize: 13 },
   row: { flexDirection: 'row', gap: spacing.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   topIcon: {
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topEmoji: { fontSize: 26 },
-  topLabel: { color: colors.accent, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
+  topLabel: { color: colors.primary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
   topName: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: 2 },
   topMeta: { color: colors.textMuted, fontSize: 13, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

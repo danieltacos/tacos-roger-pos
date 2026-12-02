@@ -7,7 +7,8 @@ import { formatCurrency, formatDate, formatTime, saleTotal } from '../utils/form
 import { confirmAction } from '../utils/dialogs';
 
 // Colores del "papel" del ticket.
-const paper = { bg: '#FBF8F1', ink: '#1F1A14', muted: '#7A7064', line: '#C9BFAF' };
+// Blanco para que el ticket destaque sobre el fondo crema.
+const paper = { bg: '#FFFFFF', ink: colors.text, muted: colors.textMuted, line: '#D8CCB8' };
 const mono = Platform.select({ ios: 'Courier', android: 'monospace', default: 'monospace' });
 
 function Dashed() {
@@ -151,6 +152,8 @@ const styles = StyleSheet.create({
   ticket: {
     backgroundColor: paper.bg,
     borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xl,
     gap: spacing.xs,

@@ -26,7 +26,7 @@ export default function ProductTile({ product, emoji, qty = 0, onPress }) {
       <View style={styles.bottom}>
         <Text style={styles.price}>{formatCurrency(product.price)}</Text>
         <View style={styles.addIcon}>
-          <Ionicons name="add" size={16} color="#FFF" />
+          <Ionicons name="add" size={16} color={colors.onPrimary} />
         </View>
       </View>
     </Pressable>
@@ -66,11 +66,11 @@ const styles = StyleSheet.create({
     minWidth: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
     zIndex: 1,
   },
-  qtyText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
+  qtyText: { color: colors.onAccent, fontWeight: '800', fontSize: 13 },
 });

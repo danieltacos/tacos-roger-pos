@@ -3,8 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '../utils/theme';
 
 const VARIANTS = {
-  primary: { bg: colors.primary, fg: '#FFFFFF', border: colors.primary },
-  secondary: { bg: colors.secondary, fg: '#FFFFFF', border: colors.secondary },
+  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+  secondary: { bg: colors.secondary, fg: colors.onPrimary, border: colors.secondary },
   outline: { bg: 'transparent', fg: colors.primary, border: colors.primary },
   ghost: { bg: colors.surfaceAlt, fg: colors.text, border: colors.surfaceAlt },
   danger: { bg: 'transparent', fg: colors.danger, border: colors.danger },

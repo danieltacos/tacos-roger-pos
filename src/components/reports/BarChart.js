@@ -6,7 +6,7 @@ import { colors, spacing } from '../../utils/theme';
  * data: [{ key, label, sublabel?, value, highlight? }]
  * formatValue: cómo mostrar el valor encima de cada barra.
  */
-export default function BarChart({ data, formatValue = String, height = 160, highlightColor = colors.secondary }) {
+export default function BarChart({ data, formatValue = String, height = 160, highlightColor = colors.accent }) {
   const max = Math.max(0, ...data.map((d) => d.value));
 
   return (

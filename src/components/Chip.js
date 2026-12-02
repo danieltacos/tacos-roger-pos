@@ -23,5 +23,5 @@ const styles = StyleSheet.create({
   unselected: { backgroundColor: colors.surface, borderColor: colors.border },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   text: { color: colors.textMuted, fontWeight: '600', fontSize: 14 },
-  textSelected: { color: '#FFFFFF' },
+  textSelected: { color: colors.onPrimary },
 });
