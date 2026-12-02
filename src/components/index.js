@@ -9,6 +9,13 @@ export { default as FormField } from './FormField';
 export { default as SectionTitle } from './SectionTitle';
 export { default as SaleRow, statusColor } from './SaleRow';
 
+export { default as LoadingScreen } from './LoadingScreen';
+
+// Inventario
+export { default as SupplyRow } from './inventory/SupplyRow';
+export { default as SupplyPicker } from './inventory/SupplyPicker';
+export { default as RecipeEditor } from './inventory/RecipeEditor';
+
 // Punto de venta
 export { default as ProductTile } from './pos/ProductTile';
 export { default as OrderItemRow } from './pos/OrderItemRow';

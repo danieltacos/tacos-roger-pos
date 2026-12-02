@@ -9,6 +9,7 @@ export const ROUTES = {
   SALE_DETAIL: 'DetalleVenta',
   PRODUCT_FORM: 'FormularioProducto',
   SUPPLY_FORM: 'FormularioInsumo',
+  SUPPLY_ENTRY: 'EntradaMercancia',
   REPORTS: 'Reportes',
   ABOUT: 'AcercaDe',
 };

@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext';
 import { ROUTES } from '../navigation/routes';
 import { colors, spacing, radius } from '../utils/theme';
 import { formatCurrency, saleTotal, isToday } from '../utils/format';
+import { formatQty, isLowStock } from '../utils/inventory';
 
 const QUICK_ACTIONS = [
   { icon: 'cart', label: 'Nueva venta', route: ROUTES.SELL, color: colors.primary },
@@ -18,7 +19,7 @@ export default function HomeScreen({ navigation }) {
 
   const todaySales = sales.filter((s) => isToday(s.date) && s.status === 'Pagada');
   const todayTotal = todaySales.reduce((sum, s) => sum + saleTotal(s), 0);
-  const lowStock = supplies.filter((s) => s.stock < s.minStock);
+  const lowStock = supplies.filter(isLowStock);
 
   return (
     <ScreenContainer
@@ -72,12 +73,12 @@ export default function HomeScreen({ navigation }) {
             actionLabel="Ver inventario"
             onAction={() => navigation.navigate(ROUTES.INVENTORY)}
           />
-          <Card accent={colors.warning} style={styles.alertCard}>
+          <Card accent={colors.danger} style={styles.alertCard}>
             {lowStock.map((s) => (
               <View key={s.id} style={styles.alertRow}>
-                <Ionicons name="warning-outline" size={16} color={colors.warning} />
+                <Ionicons name="warning-outline" size={16} color={colors.danger} />
                 <Text style={styles.alertText}>{s.name}</Text>
-                <Badge label={`${s.stock} ${s.unit}`} color={colors.warning} />
+                <Badge label={formatQty(s.stock, s.unit)} color={colors.danger} />
               </View>
             ))}
           </Card>

@@ -1,80 +1,94 @@
+import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer, Header, Card, StatCard, Badge } from '../components';
+import { ScreenContainer, Header, StatCard, Chip, Button, SupplyRow } from '../components';
 import { useApp } from '../context/AppContext';
 import { ROUTES } from '../navigation/routes';
 import { colors, spacing, radius } from '../utils/theme';
-import { formatCurrency } from '../utils/format';
+import { isLowStock } from '../utils/inventory';
+
+const FILTERS = ['Todos', 'Bajo mínimo'];
 
 export default function InventoryScreen({ navigation }) {
   const { supplies } = useApp();
-  const lowCount = supplies.filter((s) => s.stock < s.minStock).length;
-  const value = supplies.reduce((sum, s) => sum + s.stock * s.cost, 0);
+  const [filter, setFilter] = useState('Todos');
+  const [query, setQuery] = useState('');
+
+  const lowCount = supplies.filter(isLowStock).length;
+  const q = query.trim().toLowerCase();
+  const visible = supplies
+    .filter((s) => filter === 'Todos' || isLowStock(s))
+    .filter((s) => !q || s.name.toLowerCase().includes(q))
+    // Primero los que están bajo el mínimo, luego por nombre.
+    .sort((a, b) => Number(isLowStock(b)) - Number(isLowStock(a)) || a.name.localeCompare(b.name, 'es'));
+
+  const openEntry = (supplyId) => navigation.navigate(ROUTES.SUPPLY_ENTRY, supplyId ? { supplyId } : undefined);
 
   return (
     <ScreenContainer
       header={
         <Header
           title="Inventario"
-          subtitle={`${supplies.length} insumos registrados`}
-          actions={[
-            { icon: 'add', label: 'Nuevo insumo', onPress: () => navigation.navigate(ROUTES.SUPPLY_FORM) },
-          ]}
+          subtitle={`${supplies.length} insumos`}
+          actions={[{ icon: 'add', label: 'Nuevo insumo', onPress: () => navigation.navigate(ROUTES.SUPPLY_FORM) }]}
         />
       }
     >
       <View style={styles.row}>
-        <StatCard icon="wallet-outline" label="Valor en stock" value={formatCurrency(value)} />
-        <StatCard icon="warning-outline" label="Stock bajo" value={String(lowCount)} color={colors.warning} />
+        <StatCard icon="cube-outline" label="Insumos" value={String(supplies.length)} />
+        <StatCard
+          icon="warning-outline"
+          label="Bajo mínimo"
+          value={String(lowCount)}
+          color={lowCount > 0 ? colors.danger : colors.success}
+        />
       </View>
+
+      <Button title="Registrar entrada de mercancía" icon="arrow-down-circle-outline" variant="outline" onPress={() => openEntry()} />
 
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={colors.textDim} />
         <TextInput
+          value={query}
+          onChangeText={setQuery}
           placeholder="Buscar insumo..."
           placeholderTextColor={colors.textDim}
           style={styles.searchInput}
         />
       </View>
 
-      {supplies.map((s) => {
-        const low = s.stock < s.minStock;
-        const pct = Math.min(1, s.stock / (s.minStock * 2));
-        const barColor = low ? colors.danger : pct < 0.75 ? colors.warning : colors.success;
-        return (
-          <Card
+      <View style={styles.chips}>
+        {FILTERS.map((f) => (
+          <Chip
+            key={f}
+            label={f === 'Bajo mínimo' ? `${f} (${lowCount})` : f}
+            selected={filter === f}
+            onPress={() => setFilter(f)}
+          />
+        ))}
+      </View>
+
+      {visible.length === 0 ? (
+        <Text style={styles.empty}>
+          {filter === 'Bajo mínimo' && !q ? '¡Todo en orden! Ningún insumo está bajo el mínimo.' : 'No hay insumos que coincidan.'}
+        </Text>
+      ) : (
+        visible.map((s) => (
+          <SupplyRow
             key={s.id}
-            accent={low ? colors.danger : undefined}
+            supply={s}
             onPress={() => navigation.navigate(ROUTES.SUPPLY_FORM, { supplyId: s.id })}
-            style={styles.card}
-          >
-            <View style={styles.top}>
-              <View style={styles.flex}>
-                <Text style={styles.name}>{s.name}</Text>
-                <Text style={styles.meta}>
-                  Mínimo {s.minStock} {s.unit} · {formatCurrency(s.cost)}/{s.unit}
-                </Text>
-              </View>
-              <View style={styles.stockWrap}>
-                <Text style={[styles.stock, low && { color: colors.danger }]}>
-                  {s.stock} <Text style={styles.unit}>{s.unit}</Text>
-                </Text>
-                {low ? <Badge label="Stock bajo" color={colors.danger} /> : null}
-              </View>
-            </View>
-            <View style={styles.barTrack}>
-              <View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: barColor }]} />
-            </View>
-          </Card>
-        );
-      })}
+            onAddEntry={() => openEntry(s.id)}
+          />
+        ))
+      )}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
+  chips: { flexDirection: 'row', gap: spacing.sm },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -86,13 +100,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   searchInput: { flex: 1, color: colors.text, paddingVertical: spacing.md, fontSize: 15 },
-  card: { gap: spacing.md },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { color: colors.text, fontWeight: '700', fontSize: 15 },
-  meta: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
-  stockWrap: { alignItems: 'flex-end', gap: 4 },
-  stock: { color: colors.text, fontWeight: '800', fontSize: 18 },
-  unit: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
-  barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 3 },
+  empty: { color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.xl },
 });

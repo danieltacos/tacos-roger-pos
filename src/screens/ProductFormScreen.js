@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenContainer, Header, Card, FormField, Chip, Button } from '../components';
+import { ScreenContainer, Header, Card, FormField, Chip, Button, RecipeEditor } from '../components';
 import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
 import { formatCurrency } from '../utils/format';
-import { validateProduct, parsePrice } from '../utils/validation';
+import { validateProduct, parsePrice, parseAmount } from '../utils/validation';
 import { confirmAction } from '../utils/dialogs';
 
 export default function ProductFormScreen({ navigation, route }) {
-  const { products, productCategories, categoryEmoji, addProduct, updateProduct, deleteProduct } = useApp();
+  const { products, supplies, productCategories, categoryEmoji, addProduct, updateProduct, deleteProduct } = useApp();
   const insets = useSafeAreaInsets();
   const productId = route.params?.productId;
   const product = products.find((p) => p.id === productId);
@@ -19,21 +19,33 @@ export default function ProductFormScreen({ navigation, route }) {
   const [price, setPrice] = useState(product ? String(product.price) : '');
   const [category, setCategory] = useState(product?.category ?? route.params?.category ?? productCategories[0]);
   const [available, setAvailable] = useState(product?.available ?? true);
+  // Receta en texto para poder editar las cantidades; se ignoran insumos que ya no existen.
+  const [recipe, setRecipe] = useState(() =>
+    (product?.recipe ?? [])
+      .filter((r) => supplies.some((s) => s.id === r.supplyId))
+      .map((r) => ({ supplyId: r.supplyId, qty: String(r.qty) })),
+  );
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
   // Después del primer intento de guardar, revalida mientras el usuario escribe.
   const revalidate = (next) => {
-    if (submitted) setErrors(validateProduct({ name, price, ...next }));
+    if (submitted) setErrors(validateProduct({ name, price, recipe, ...next }));
   };
 
   const handleSave = () => {
     setSubmitted(true);
-    const found = validateProduct({ name, price });
+    const found = validateProduct({ name, price, recipe });
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const data = { name: name.trim(), price: parsePrice(price), category, available };
+    const data = {
+      name: name.trim(),
+      price: parsePrice(price),
+      category,
+      available,
+      recipe: recipe.map((r) => ({ supplyId: r.supplyId, qty: parseAmount(r.qty) })),
+    };
     if (editing) {
       updateProduct(productId, data);
     } else {
@@ -152,6 +164,22 @@ export default function ProductFormScreen({ navigation, route }) {
           activeThumbColor="#FFF" // solo web
         />
       </Card>
+
+      <View style={styles.group}>
+        <Text style={styles.sectionTitle}>Insumos que consume</Text>
+        <Text style={styles.sectionHint}>
+          Cuánto se descuenta del inventario por cada unidad vendida. Ej. 1 taco = 2 tortillas + 0.03 kg de carne.
+        </Text>
+        <RecipeEditor
+          rows={recipe}
+          supplies={supplies}
+          errors={errors.recipe}
+          onChange={(rows) => {
+            setRecipe(rows);
+            revalidate({ recipe: rows });
+          }}
+        />
+      </View>
     </ScreenContainer>
   );
 }
@@ -166,6 +194,8 @@ const styles = StyleSheet.create({
   previewPrice: { color: colors.primary, fontWeight: '900', fontSize: 18 },
   group: { gap: spacing.xs },
   label: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
+  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '800', marginTop: spacing.sm },
+  sectionHint: { color: colors.textMuted, fontSize: 12, marginBottom: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   switchTitle: { color: colors.text, fontWeight: '700' },

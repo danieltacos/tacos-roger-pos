@@ -7,6 +7,7 @@ import { colors, spacing, radius } from '../utils/theme';
 import { formatCurrency, cartTotal } from '../utils/format';
 import { parseAmount, validateCheckout } from '../utils/validation';
 import { confirmAction, notify } from '../utils/dialogs';
+import { computeConsumption, findShortages, formatQty } from '../utils/inventory';
 
 const emptyOrder = {
   serviceType: 'Mesa',
@@ -29,6 +30,7 @@ export default function SellScreen() {
     addSale,
     paymentMethods,
     business,
+    supplies,
   } = useApp();
 
   const [category, setCategory] = useState('Todos');
@@ -84,6 +86,15 @@ export default function SellScreen() {
       isCash ? `Efectivo: ${formatCurrency(cash)} · Cambio: ${formatCurrency(change)}` : 'Pago con tarjeta',
     ];
     if (order.note.trim()) lines.push(`Nota: ${order.note.trim()}`);
+
+    // Avisa si algún insumo no alcanza (la venta se permite; el inventario queda en 0).
+    const shortages = findShortages(supplies, computeConsumption(cart, products));
+    if (shortages.length > 0) {
+      lines.push('', '⚠️ Inventario insuficiente (quedará en 0):');
+      shortages.forEach(({ supply, needed }) =>
+        lines.push(`• ${supply.name}: se necesitan ${formatQty(needed, supply.unit)}, hay ${formatQty(supply.stock, supply.unit)}`),
+      );
+    }
 
     confirmAction({
       title: 'Confirmar venta',

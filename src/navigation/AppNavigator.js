@@ -6,6 +6,7 @@ import TabNavigator from './TabNavigator';
 import SaleDetailScreen from '../screens/SaleDetailScreen';
 import ProductFormScreen from '../screens/ProductFormScreen';
 import SupplyFormScreen from '../screens/SupplyFormScreen';
+import SupplyEntryScreen from '../screens/SupplyEntryScreen';
 import ReportsScreen from '../screens/ReportsScreen';
 import AboutScreen from '../screens/AboutScreen';
 
@@ -26,6 +27,7 @@ export default function AppNavigator() {
         <Stack.Screen name={ROUTES.SALE_DETAIL} component={SaleDetailScreen} />
         <Stack.Screen name={ROUTES.PRODUCT_FORM} component={ProductFormScreen} />
         <Stack.Screen name={ROUTES.SUPPLY_FORM} component={SupplyFormScreen} />
+        <Stack.Screen name={ROUTES.SUPPLY_ENTRY} component={SupplyEntryScreen} />
         <Stack.Screen name={ROUTES.REPORTS} component={ReportsScreen} />
         <Stack.Screen name={ROUTES.ABOUT} component={AboutScreen} />
       </Stack.Navigator>
