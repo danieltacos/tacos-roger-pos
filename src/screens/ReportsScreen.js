@@ -1,135 +1,189 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { ScreenContainer, Header, Card, Chip, StatCard, SectionTitle } from '../components';
+import { ScreenContainer, Header, Card, Chip, StatCard, SectionTitle, BarChart, BreakdownBars } from '../components';
 import { useApp } from '../context/AppContext';
-import { colors, spacing } from '../utils/theme';
-import { formatCurrency, saleTotal } from '../utils/format';
-import { comingSoon } from '../utils/dialogs';
+import { colors, spacing, radius } from '../utils/theme';
+import { formatCurrency, formatCompactCurrency, formatDate } from '../utils/format';
+import {
+  PERIODS,
+  periodStart,
+  paidSalesInPeriod,
+  summarize,
+  dailyTotals,
+  rankProducts,
+  totalsByPayment,
+  totalsByCategory,
+} from '../utils/stats';
 
-const PERIODS = ['Hoy', 'Semana', 'Mes'];
-const PAYMENT_COLORS = { Efectivo: colors.success, Tarjeta: colors.primary, Transferencia: colors.accent };
+const PAYMENT_COLORS = { Efectivo: colors.success, Tarjeta: colors.primary };
+const CATEGORY_COLORS = {
+  Tacos: colors.primary,
+  Especialidades: colors.accent,
+  Bebidas: '#4EA8DE',
+  Extras: colors.success,
+  Otros: colors.textDim,
+};
 
 export default function ReportsScreen({ navigation }) {
-  const { weeklySales, topProducts, sales, paymentMethods } = useApp();
+  const { sales, products, productCategories, categoryEmoji, paymentMethods } = useApp();
   const [period, setPeriod] = useState('Semana');
 
-  const weekTotal = weeklySales.reduce((sum, d) => sum + d.total, 0);
-  const max = Math.max(...weeklySales.map((d) => d.total));
-  const best = weeklySales.find((d) => d.total === max);
+  const now = new Date();
+  const paid = paidSalesInPeriod(sales, period, now);
+  const summary = summarize(paid);
+  const start = periodStart(period, now);
+  const range = period === 'Hoy' ? formatDate(now) : `${formatDate(start)} – ${formatDate(now)}`;
 
-  const paid = sales.filter((s) => s.status === 'Pagada');
-  const byPayment = paymentMethods.map((m) => ({
-    method: m,
-    total: paid.filter((s) => s.payment === m).reduce((sum, s) => sum + saleTotal(s), 0),
+  // La gráfica siempre muestra los últimos 7 días, sin importar el filtro.
+  const days = dailyTotals(sales, 7, now);
+  const weekTotal = days.reduce((sum, d) => sum + d.total, 0);
+  const bestDay = days.reduce((best, d) => (d.total > (best?.total ?? 0) ? d : best), null);
+
+  const top = rankProducts(paid).slice(0, 5);
+  const byPayment = totalsByPayment(paid, paymentMethods).map((p) => ({
+    ...p,
+    color: PAYMENT_COLORS[p.label],
+    detail: `${p.count} ${p.count === 1 ? 'venta' : 'ventas'}`,
   }));
-  const paymentSum = byPayment.reduce((sum, p) => sum + p.total, 0) || 1;
+  const byCategory = totalsByCategory(paid, products, productCategories).map((c) => ({
+    ...c,
+    label: categoryEmoji[c.label] ? `${categoryEmoji[c.label]} ${c.label}` : c.label,
+    color: CATEGORY_COLORS[c.label] ?? colors.textDim,
+    detail: `${c.qty} ${c.qty === 1 ? 'producto' : 'productos'}`,
+  }));
 
   return (
-    <ScreenContainer
-      header={
-        <Header
-          title="Reportes"
-          subtitle="Resumen del negocio"
-          onBack={navigation.goBack}
-          actions={[{ icon: 'share-outline', label: 'Exportar', onPress: () => comingSoon('Exportar reporte') }]}
-        />
-      }
-    >
+    <ScreenContainer header={<Header title="Reportes" subtitle="Resumen del negocio" onBack={navigation.goBack} />}>
+      {/* Filtro de periodo */}
       <View style={styles.chips}>
-        {PERIODS.map((p) => (
-          <Chip key={p} label={p} selected={period === p} onPress={() => setPeriod(p)} />
+        {Object.keys(PERIODS).map((p) => (
+          <Chip key={p} label={PERIODS[p].label} selected={period === p} onPress={() => setPeriod(p)} />
         ))}
       </View>
+      <Text style={styles.range}>
+        {PERIODS[period].description} · {range}
+      </Text>
 
+      {/* Resumen del periodo */}
+      <Card style={styles.hero}>
+        <Text style={styles.heroLabel}>Total vendido</Text>
+        <Text style={styles.heroValue}>{formatCurrency(summary.total)}</Text>
+      </Card>
       <View style={styles.row}>
-        <StatCard icon="cash-outline" label="Ventas de la semana" value={formatCurrency(weekTotal)} />
-        <StatCard icon="flame-outline" label={`Mejor día (${best.day})`} value={formatCurrency(max)} color={colors.secondary} />
+        <StatCard icon="receipt-outline" label="Ventas" value={String(summary.count)} />
+        <StatCard
+          icon="trending-up-outline"
+          label="Ticket promedio"
+          value={formatCurrency(summary.average)}
+          color={colors.accent}
+        />
       </View>
 
-      <SectionTitle title="Ventas por día" />
-      <Card>
-        <View style={styles.chart}>
-          {weeklySales.map((d) => (
-            <View key={d.day} style={styles.barCol}>
-              <Text style={styles.barValue}>{(d.total / 1000).toFixed(1)}k</Text>
-              <View style={styles.barTrack}>
-                <View
-                  style={[
-                    styles.bar,
-                    { height: `${(d.total / max) * 100}%` },
-                    d.total === max && { backgroundColor: colors.secondary },
-                  ]}
-                />
-              </View>
-              <Text style={styles.barLabel}>{d.day}</Text>
-            </View>
-          ))}
+      {/* Últimos 7 días */}
+      <SectionTitle title="Ventas de los últimos 7 días" />
+      <Card style={styles.card}>
+        <BarChart
+          data={days.map((d) => ({
+            key: d.key,
+            label: d.isToday ? 'Hoy' : d.label,
+            sublabel: d.dayNumber,
+            value: d.total,
+            highlight: d.isToday,
+          }))}
+          formatValue={formatCompactCurrency}
+        />
+        <View style={styles.chartFooter}>
+          <Text style={styles.footerText}>
+            Total 7 días: <Text style={styles.footerStrong}>{formatCurrency(weekTotal)}</Text>
+          </Text>
+          {bestDay ? (
+            <Text style={styles.footerText}>
+              Mejor día:{' '}
+              <Text style={styles.footerStrong}>
+                {bestDay.isToday ? 'hoy' : `${bestDay.label} ${bestDay.dayNumber}`}
+              </Text>
+            </Text>
+          ) : null}
         </View>
       </Card>
 
+      {/* Top 5 */}
       <SectionTitle title="Productos más vendidos" />
-      <Card style={styles.list}>
-        {topProducts.map((p, i) => (
-          <View key={p.name} style={styles.topRow}>
-            <Text style={styles.rank}>{i + 1}</Text>
-            <View style={styles.flex}>
-              <Text style={styles.topName}>{p.name}</Text>
-              <Text style={styles.topMeta}>{p.qty} vendidos</Text>
+      <Card style={styles.card}>
+        {top.length === 0 ? (
+          <Text style={styles.empty}>Sin ventas en este periodo.</Text>
+        ) : (
+          top.map((p, i) => (
+            <View key={p.productId} style={styles.topRow}>
+              <View style={[styles.rank, i === 0 && styles.rankFirst]}>
+                <Text style={[styles.rankText, i === 0 && styles.rankTextFirst]}>{i + 1}</Text>
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.topName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.topMeta}>
+                  {p.qty} {p.qty === 1 ? 'vendido' : 'vendidos'}
+                </Text>
+              </View>
+              <Text style={styles.topTotal}>{formatCurrency(p.total)}</Text>
             </View>
-            <Text style={styles.topTotal}>{formatCurrency(p.total)}</Text>
-          </View>
-        ))}
+          ))
+        )}
       </Card>
 
-      <SectionTitle title="Métodos de pago" />
-      <Card style={styles.list}>
-        <View style={styles.stack}>
-          {byPayment.map((p) => (
-            <View
-              key={p.method}
-              style={{ flex: p.total / paymentSum, backgroundColor: PAYMENT_COLORS[p.method] }}
-            />
-          ))}
-        </View>
-        {byPayment.map((p) => (
-          <View key={p.method} style={styles.topRow}>
-            <View style={[styles.dot, { backgroundColor: PAYMENT_COLORS[p.method] }]} />
-            <Text style={[styles.topName, styles.flex]}>{p.method}</Text>
-            <Text style={styles.topMeta}>{Math.round((p.total / paymentSum) * 100)}%</Text>
-            <Text style={styles.topTotal}>{formatCurrency(p.total)}</Text>
-          </View>
-        ))}
+      {/* Método de pago */}
+      <SectionTitle title="Por método de pago" />
+      <Card style={styles.card}>
+        <BreakdownBars items={byPayment} />
       </Card>
+
+      {/* Categoría */}
+      <SectionTitle title="Por categoría" />
+      <Card style={styles.card}>
+        <BreakdownBars items={byCategory} />
+      </Card>
+
+      <Text style={styles.note}>Las ventas canceladas no se cuentan en ningún reporte.</Text>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  row: { flexDirection: 'row', gap: spacing.md },
   chips: { flexDirection: 'row', gap: spacing.sm },
-  chart: { flexDirection: 'row', height: 180, gap: spacing.sm },
-  barCol: { flex: 1, alignItems: 'center', gap: spacing.xs },
-  barValue: { color: colors.textMuted, fontSize: 10 },
-  barTrack: { flex: 1, width: '100%', justifyContent: 'flex-end' },
-  bar: { width: '100%', backgroundColor: colors.primary, borderRadius: 6 },
-  barLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
-  list: { gap: spacing.md },
+  range: { color: colors.textMuted, fontSize: 13 },
+  row: { flexDirection: 'row', gap: spacing.md },
+  hero: { backgroundColor: colors.primaryDark, borderColor: colors.primary, gap: 2 },
+  heroLabel: { color: '#FFE3D1', fontSize: 14, fontWeight: '600' },
+  heroValue: { color: '#FFFFFF', fontSize: 32, fontWeight: '900' },
+  card: { gap: spacing.md },
+  chartFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+  },
+  footerText: { color: colors.textMuted, fontSize: 13 },
+  footerStrong: { color: colors.text, fontWeight: '800' },
+  empty: { color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.md },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   rank: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: radius.pill,
     backgroundColor: colors.surfaceAlt,
-    color: colors.primary,
-    textAlign: 'center',
-    lineHeight: 26,
-    fontWeight: '800',
-    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  topName: { color: colors.text, fontWeight: '600' },
+  rankFirst: { backgroundColor: colors.accent },
+  rankText: { color: colors.primary, fontWeight: '800' },
+  rankTextFirst: { color: '#1E1E1E' },
+  topName: { color: colors.text, fontWeight: '700' },
   topMeta: { color: colors.textMuted, fontSize: 12 },
-  topTotal: { color: colors.text, fontWeight: '700' },
-  stack: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  topTotal: { color: colors.text, fontWeight: '800' },
+  note: { color: colors.textDim, fontSize: 12, textAlign: 'center' },
 });

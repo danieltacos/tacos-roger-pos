@@ -16,6 +16,10 @@ export { default as SupplyRow } from './inventory/SupplyRow';
 export { default as SupplyPicker } from './inventory/SupplyPicker';
 export { default as RecipeEditor } from './inventory/RecipeEditor';
 
+// Reportes
+export { default as BarChart } from './reports/BarChart';
+export { default as BreakdownBars } from './reports/BreakdownBars';
+
 // Punto de venta
 export { default as ProductTile } from './pos/ProductTile';
 export { default as OrderItemRow } from './pos/OrderItemRow';

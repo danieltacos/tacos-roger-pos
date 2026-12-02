@@ -7,7 +7,7 @@ import {
   categoryEmoji,
 } from '../data/products';
 import { supplies as initialSupplies, supplyUnits, unitLabels } from '../data/supplies';
-import { paymentMethods, weeklySales, topProducts } from '../data/sales';
+import { paymentMethods } from '../data/sales';
 import { toLocalISO, formatFolio } from '../utils/format';
 import { loadAll, saveCollection } from '../utils/storage';
 import { computeConsumption, applyConsumption, round3 } from '../utils/inventory';
@@ -221,8 +221,6 @@ export function AppProvider({ children, fallback = null }) {
       supplyUnits,
       unitLabels,
       paymentMethods,
-      weeklySales,
-      topProducts,
     }),
     [
       products,

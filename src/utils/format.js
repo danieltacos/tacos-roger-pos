@@ -3,7 +3,13 @@ export const formatCurrency = (value) =>
     .toFixed(2)
     .replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// Dinero abreviado para etiquetas pequeñas: 850 → "$850", 1250 → "$1.3k".
+export const formatCompactCurrency = (value) => {
+  if (value >= 1000) return `$${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
+  return `$${Math.round(value)}`;
+};
+
+const MONTHS =['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 export const formatDate = (iso) => {
   const d = new Date(iso);
