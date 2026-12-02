@@ -1,102 +1,164 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer, Header, StatCard, Card, SectionTitle, SaleRow, Badge } from '../components';
+import { ScreenContainer, Header, StatCard, Card, SectionTitle, SaleRow } from '../components';
 import { useApp } from '../context/AppContext';
 import { ROUTES } from '../navigation/routes';
 import { colors, spacing, radius } from '../utils/theme';
-import { formatCurrency, saleTotal, isToday } from '../utils/format';
+import { formatCurrency, formatLongDate, greeting, isToday } from '../utils/format';
 import { formatQty, isLowStock } from '../utils/inventory';
+import { todaySummary, latestSales } from '../utils/stats';
 
 const QUICK_ACTIONS = [
   { icon: 'cart', label: 'Nueva venta', route: ROUTES.SELL, color: colors.primary },
+  { icon: 'cube', label: 'Inventario', route: ROUTES.INVENTORY, color: colors.success },
+  { icon: 'restaurant', label: 'Menú', route: ROUTES.MENU, color: colors.secondary },
   { icon: 'stats-chart', label: 'Reportes', route: ROUTES.REPORTS, color: colors.accent },
-  { icon: 'fast-food', label: 'Nuevo producto', route: ROUTES.PRODUCT_FORM, color: colors.secondary },
-  { icon: 'cube', label: 'Nuevo insumo', route: ROUTES.SUPPLY_FORM, color: colors.success },
 ];
 
-export default function HomeScreen({ navigation }) {
-  const { business, sales, supplies } = useApp();
+const MAX_ALERTS = 4;
 
-  const todaySales = sales.filter((s) => isToday(s.date) && s.status === 'Pagada');
-  const todayTotal = todaySales.reduce((sum, s) => sum + saleTotal(s), 0);
-  const lowStock = supplies.filter(isLowStock);
+function QuickAction({ icon, label, color, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+    >
+      <View style={[styles.actionIcon, { backgroundColor: `${color}22` }]}>
+        <Ionicons name={icon} size={24} color={color} />
+      </View>
+      <Text style={styles.actionLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function HomeScreen({ navigation }) {
+  const { business, sales, supplies, products, categoryEmoji } = useApp();
+
+  const now = new Date();
+  const today = todaySummary(sales, now);
+  const lastThree = latestSales(sales, 3);
+  const lowStock = supplies
+    .filter(isLowStock)
+    // Los más críticos primero (menor proporción existencia / mínimo).
+    .sort((a, b) => a.stock / a.minStock - b.stock / b.minStock);
+  const topEmoji = today.topProduct
+    ? categoryEmoji[products.find((p) => p.id === today.topProduct.productId)?.category] ?? '🌮'
+    : null;
 
   return (
     <ScreenContainer
       header={
         <Header
           title="Tacos el Roger"
-          subtitle={`¡Buenas noches, ${business.cashier}! 🌮`}
+          subtitle={`${greeting(now)}, ${business.cashier} · ${formatLongDate(now)}`}
           actions={[
-            { icon: 'stats-chart-outline', label: 'Reportes', onPress: () => navigation.navigate(ROUTES.REPORTS) },
             { icon: 'information-circle-outline', label: 'Acerca de', onPress: () => navigation.navigate(ROUTES.ABOUT) },
           ]}
         />
       }
     >
-      <Card style={styles.hero}>
-        <Text style={styles.heroLabel}>Ventas de hoy</Text>
-        <Text style={styles.heroValue}>{formatCurrency(todayTotal)}</Text>
-        <Text style={styles.heroMeta}>Caja abierta desde las 18:00 · Turno noche</Text>
+      {/* Ventas del día */}
+      <Card style={styles.hero} onPress={() => navigation.navigate(ROUTES.SALES)}>
+        <View style={styles.heroTop}>
+          <Text style={styles.heroLabel}>Ventas de hoy</Text>
+          <Ionicons name="chevron-forward" size={18} color="#FFE3D1" />
+        </View>
+        <Text style={styles.heroValue}>{formatCurrency(today.total)}</Text>
+        <Text style={styles.heroMeta}>
+          {today.count === 0
+            ? 'Todavía no hay ventas hoy'
+            : `${today.count} ${today.count === 1 ? 'venta cobrada' : 'ventas cobradas'}`}
+        </Text>
       </Card>
 
       <View style={styles.row}>
-        <StatCard icon="receipt-outline" label="Tickets" value={String(todaySales.length)} />
+        <StatCard icon="receipt-outline" label="Ventas" value={String(today.count)} />
         <StatCard
           icon="trending-up-outline"
           label="Ticket promedio"
-          value={formatCurrency(todaySales.length ? todayTotal / todaySales.length : 0)}
+          value={formatCurrency(today.average)}
           color={colors.accent}
         />
       </View>
 
+      {/* Producto más vendido */}
+      <Card style={styles.top}>
+        <View style={styles.topIcon}>
+          <Text style={styles.topEmoji}>{topEmoji ?? '🏆'}</Text>
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.topLabel}>Más vendido hoy</Text>
+          {today.topProduct ? (
+            <>
+              <Text style={styles.topName} numberOfLines={1}>
+                {today.topProduct.name}
+              </Text>
+              <Text style={styles.topMeta}>
+                {today.topProduct.qty} {today.topProduct.qty === 1 ? 'vendido' : 'vendidos'} ·{' '}
+                {formatCurrency(today.topProduct.total)}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.topMeta}>Aparecerá con la primera venta del día.</Text>
+          )}
+        </View>
+      </Card>
+
+      {/* Accesos rápidos */}
       <SectionTitle title="Accesos rápidos" />
       <View style={styles.grid}>
         {QUICK_ACTIONS.map((a) => (
-          <Pressable
-            key={a.label}
-            style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
-            onPress={() => navigation.navigate(a.route)}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: `${a.color}22` }]}>
-              <Ionicons name={a.icon} size={22} color={a.color} />
-            </View>
-            <Text style={styles.actionLabel}>{a.label}</Text>
-          </Pressable>
+          <QuickAction key={a.label} {...a} onPress={() => navigation.navigate(a.route)} />
         ))}
       </View>
 
-      {lowStock.length > 0 && (
-        <>
-          <SectionTitle
-            title="Insumos por agotarse"
-            actionLabel="Ver inventario"
-            onAction={() => navigation.navigate(ROUTES.INVENTORY)}
-          />
-          <Card accent={colors.danger} style={styles.alertCard}>
-            {lowStock.map((s) => (
-              <View key={s.id} style={styles.alertRow}>
-                <Ionicons name="warning-outline" size={16} color={colors.danger} />
-                <Text style={styles.alertText}>{s.name}</Text>
-                <Badge label={formatQty(s.stock, s.unit)} color={colors.danger} />
+      {/* Alertas de inventario */}
+      <SectionTitle
+        title={lowStock.length > 0 ? `Stock bajo (${lowStock.length})` : 'Inventario'}
+        actionLabel="Ver inventario"
+        onAction={() => navigation.navigate(ROUTES.INVENTORY)}
+      />
+      {lowStock.length === 0 ? (
+        <Card accent={colors.success} style={styles.okCard}>
+          <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+          <Text style={styles.okText}>Todos los insumos están por encima del mínimo.</Text>
+        </Card>
+      ) : (
+        <Card accent={colors.danger} style={styles.alertCard}>
+          {lowStock.slice(0, MAX_ALERTS).map((s) => (
+            <Pressable
+              key={s.id}
+              onPress={() => navigation.navigate(ROUTES.SUPPLY_ENTRY, { supplyId: s.id })}
+              style={({ pressed }) => [styles.alertRow, pressed && { opacity: 0.6 }]}
+              accessibilityLabel={`Registrar entrada de ${s.name}`}
+            >
+              <Ionicons name="warning" size={16} color={colors.danger} />
+              <View style={styles.flex}>
+                <Text style={styles.alertName}>{s.name}</Text>
+                <Text style={styles.alertMeta}>Mínimo {formatQty(s.minStock, s.unit)}</Text>
               </View>
-            ))}
-          </Card>
-        </>
+              <Text style={styles.alertStock}>{formatQty(s.stock, s.unit)}</Text>
+              <Ionicons name="add-circle-outline" size={20} color={colors.textMuted} />
+            </Pressable>
+          ))}
+          {lowStock.length > MAX_ALERTS ? (
+            <Text style={styles.more}>y {lowStock.length - MAX_ALERTS} más…</Text>
+          ) : null}
+        </Card>
       )}
 
-      <SectionTitle
-        title="Últimas ventas"
-        actionLabel="Ver todas"
-        onAction={() => navigation.navigate(ROUTES.SALES)}
-      />
-      {sales.length === 0 ? (
+      {/* Últimas ventas */}
+      <SectionTitle title="Últimas ventas" actionLabel="Ver todas" onAction={() => navigation.navigate(ROUTES.SALES)} />
+      {lastThree.length === 0 ? (
         <Text style={styles.empty}>Aún no hay ventas. ¡A vender! 🌮</Text>
       ) : (
-        sales.slice(0, 3).map((sale) => (
+        lastThree.map((sale) => (
           <SaleRow
             key={sale.id}
             sale={sale}
+            showDate={!isToday(sale.date)}
             onPress={() => navigation.navigate(ROUTES.SALE_DETAIL, { saleId: sale.id })}
           />
         ))
@@ -106,11 +168,26 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   hero: { backgroundColor: colors.primaryDark, borderColor: colors.primary, gap: 2 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroLabel: { color: '#FFE3D1', fontSize: 14, fontWeight: '600' },
-  heroValue: { color: '#FFFFFF', fontSize: 34, fontWeight: '900' },
-  heroMeta: { color: '#FFE3D1', fontSize: 12 },
+  heroValue: { color: '#FFFFFF', fontSize: 36, fontWeight: '900' },
+  heroMeta: { color: '#FFE3D1', fontSize: 13 },
   row: { flexDirection: 'row', gap: spacing.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  topIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: `${colors.accent}22`,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topEmoji: { fontSize: 26 },
+  topLabel: { color: colors.accent, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
+  topName: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: 2 },
+  topMeta: { color: colors.textMuted, fontSize: 13, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   action: {
     width: '47%',
@@ -124,10 +201,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  actionIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { color: colors.text, fontWeight: '600', fontSize: 14, flexShrink: 1 },
-  alertCard: { gap: spacing.sm },
+  actionIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  actionLabel: { color: colors.text, fontWeight: '700', fontSize: 14, flexShrink: 1 },
+  okCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  okText: { color: colors.text, flex: 1 },
+  alertCard: { gap: spacing.md, borderColor: `${colors.danger}88`, backgroundColor: `${colors.danger}14` },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  alertText: { color: colors.text, flex: 1 },
+  alertName: { color: colors.danger, fontWeight: '700' },
+  alertMeta: { color: colors.textMuted, fontSize: 12 },
+  alertStock: { color: colors.danger, fontWeight: '800' },
+  more: { color: colors.textMuted, fontSize: 13, textAlign: 'center' },
   empty: { color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.lg },
 });

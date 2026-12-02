@@ -26,6 +26,24 @@ export const toLocalISO = (date = new Date()) => {
   );
 };
 
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS_LONG = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+// "miércoles 2 de diciembre"
+export const formatLongDate = (date = new Date()) =>
+  `${WEEKDAYS[date.getDay()]} ${date.getDate()} de ${MONTHS_LONG[date.getMonth()]}`;
+
+// Saludo según la hora del día.
+export const greeting = (date = new Date()) => {
+  const h = date.getHours();
+  if (h >= 5 && h < 12) return 'Buenos días';
+  if (h >= 12 && h < 19) return 'Buenas tardes';
+  return 'Buenas noches';
+};
+
 // ¿La fecha (ISO local) es de hoy?
 export const isToday = (iso, now = new Date()) => iso.slice(0, 10) === toLocalISO(now).slice(0, 10);
 
