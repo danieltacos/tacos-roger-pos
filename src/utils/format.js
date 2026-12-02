@@ -17,6 +17,15 @@ export const formatTime = (iso) => {
   return `${h}:${m}`;
 };
 
-export const saleTotal = (sale) => sale.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+// Fecha/hora local en formato ISO sin zona ("2026-12-02T21:05:00"), igual que los datos de ejemplo.
+export const toLocalISO = (date = new Date()) => {
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
+};
+
+export const saleTotal =(sale) => sale.items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
 export const cartTotal = (cart) => cart.reduce((sum, item) => sum + item.price * item.qty, 0);

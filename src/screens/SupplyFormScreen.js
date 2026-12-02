@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer, Header, FormField, Chip, Button, Card } from '../components';
 import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
-import { comingSoon } from '../utils/placeholder';
+import { comingSoon } from '../utils/dialogs';
 
 export default function SupplyFormScreen({ navigation, route }) {
   const { supplies, supplyUnits } = useApp();

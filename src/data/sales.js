@@ -1,4 +1,4 @@
-export const paymentMethods = ['Efectivo', 'Tarjeta', 'Transferencia'];
+export const paymentMethods = ['Efectivo', 'Tarjeta'];
 
 export const sales = [
   {
@@ -38,7 +38,7 @@ export const sales = [
   {
     id: 'V-0125',
     date: '2026-11-29T20:22:00',
-    payment: 'Transferencia',
+    payment: 'Tarjeta',
     table: 'Mesa 5',
     status: 'Cancelada',
     items: [{ productId: 'p8', name: 'Quesadilla', price: 17, qty: 3 }],
@@ -67,13 +67,6 @@ export const sales = [
       { productId: 'p14', name: 'Refresco 500 ml', price: 30, qty: 1 },
     ],
   },
-];
-
-// Carrito de ejemplo para la pantalla Vender.
-export const sampleCart = [
-  { productId: 'p1', name: 'Taco de bistec', price: 17, qty: 5 },
-  { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 1 },
-  { productId: 'p11', name: 'Agua de jamaica (litro)', price: 30, qty: 1 },
 ];
 
 // Datos de ejemplo para Reportes.

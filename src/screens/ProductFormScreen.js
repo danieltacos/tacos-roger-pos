@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
 import { formatCurrency } from '../utils/format';
 import { validateProduct, parsePrice } from '../utils/validation';
-import { confirmAction } from '../utils/placeholder';
+import { confirmAction } from '../utils/dialogs';
 
 export default function ProductFormScreen({ navigation, route }) {
   const { products, productCategories, categoryEmoji, addProduct, updateProduct, deleteProduct } = useApp();

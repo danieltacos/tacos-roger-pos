@@ -4,7 +4,7 @@ import { ScreenContainer, Header, Card, Badge, Button, SectionTitle, statusColor
 import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
 import { formatCurrency, formatDate, formatTime, saleTotal } from '../utils/format';
-import { comingSoon } from '../utils/placeholder';
+import { comingSoon } from '../utils/dialogs';
 
 function InfoRow({ label, value }) {
   return (
@@ -54,10 +54,23 @@ export default function SaleDetailScreen({ navigation, route }) {
       <Card style={styles.infoCard}>
         <InfoRow label="Fecha" value={formatDate(sale.date)} />
         <InfoRow label="Hora" value={formatTime(sale.date)} />
-        <InfoRow label="Mesa" value={sale.table} />
+        <InfoRow label="Servicio" value={sale.table} />
         <InfoRow label="Método de pago" value={sale.payment} />
-        <InfoRow label="Atendió" value="Roger" />
+        {sale.cashReceived != null ? (
+          <>
+            <InfoRow label="Pagó con" value={formatCurrency(sale.cashReceived)} />
+            <InfoRow label="Cambio" value={formatCurrency(sale.change)} />
+          </>
+        ) : null}
+        <InfoRow label="Atendió" value={sale.cashier ?? 'Roger'} />
       </Card>
+
+      {sale.note ? (
+        <Card accent={colors.accent} style={styles.noteCard}>
+          <Text style={styles.noteLabel}>Nota</Text>
+          <Text style={styles.noteText}>{sale.note}</Text>
+        </Card>
+      ) : null}
 
       <SectionTitle title="Productos" />
       <Card style={styles.infoCard}>
@@ -89,6 +102,9 @@ const styles = StyleSheet.create({
   totalLabel: { color: colors.textMuted, fontSize: 14 },
   totalValue: { color: colors.primary, fontSize: 36, fontWeight: '900' },
   infoCard: { gap: spacing.md },
+  noteCard: { gap: spacing.xs },
+  noteLabel: { color: colors.accent, fontSize: 13, fontWeight: '700' },
+  noteText: { color: colors.text, fontSize: 15 },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between' },
   infoLabel: { color: colors.textMuted, fontSize: 14 },
   infoValue: { color: colors.text, fontSize: 14, fontWeight: '600' },

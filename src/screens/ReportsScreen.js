@@ -4,7 +4,7 @@ import { ScreenContainer, Header, Card, Chip, StatCard, SectionTitle } from '../
 import { useApp } from '../context/AppContext';
 import { colors, spacing } from '../utils/theme';
 import { formatCurrency, saleTotal } from '../utils/format';
-import { comingSoon } from '../utils/placeholder';
+import { comingSoon } from '../utils/dialogs';
 
 const PERIODS = ['Hoy', 'Semana', 'Mes'];
 const PAYMENT_COLORS = { Efectivo: colors.success, Tarjeta: colors.primary, Transferencia: colors.accent };

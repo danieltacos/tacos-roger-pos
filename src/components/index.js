@@ -8,3 +8,8 @@ export { default as Chip } from './Chip';
 export { default as FormField } from './FormField';
 export { default as SectionTitle } from './SectionTitle';
 export { default as SaleRow, statusColor } from './SaleRow';
+
+// Punto de venta
+export { default as ProductTile } from './pos/ProductTile';
+export { default as OrderItemRow } from './pos/OrderItemRow';
+export { default as OrderSheet } from './pos/OrderSheet';

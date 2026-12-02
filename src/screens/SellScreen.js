@@ -1,100 +1,189 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer, Header, Chip, Button } from '../components';
+import { ScreenContainer, Header, Chip, ProductTile, OrderSheet } from '../components';
 import { useApp } from '../context/AppContext';
 import { colors, spacing, radius } from '../utils/theme';
 import { formatCurrency, cartTotal } from '../utils/format';
-import { comingSoon } from '../utils/placeholder';
+import { parseAmount, validateCheckout } from '../utils/validation';
+import { confirmAction, notify } from '../utils/dialogs';
+
+const emptyOrder = {
+  serviceType: 'Mesa',
+  tableNumber: '',
+  note: '',
+  paymentMethod: 'Efectivo',
+  cashReceived: '',
+};
 
 export default function SellScreen() {
-  const { products, categories, categoryEmoji, cart, paymentMethods } = useApp();
-  // Estado solo visual (filtro y método de pago seleccionados).
-  const [category, setCategory] = useState('Todos');
-  const [payment, setPayment] = useState(paymentMethods[0]);
+  const {
+    products,
+    categories,
+    categoryEmoji,
+    cart,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    clearCart,
+    addSale,
+    paymentMethods,
+    business,
+  } = useApp();
 
-  const visible = products.filter((p) => category === 'Todos' || p.category === category);
-  const items = cart.reduce((n, i) => n + i.qty, 0);
+  const [category, setCategory] = useState('Todos');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [order, setOrder] = useState(emptyOrder);
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const total = cartTotal(cart);
+  const count = cart.reduce((n, i) => n + i.qty, 0);
+  const visible = products.filter((p) => p.available && (category === 'Todos' || p.category === category));
+  const qtyOf = (productId) => cart.find((i) => i.productId === productId)?.qty ?? 0;
+
+  // Después del primer intento de cobro, revalida en vivo.
+  const updateOrder = (patch) => {
+    const next = { ...order, ...patch };
+    // Al cambiar a tarjeta ya no aplica el efectivo recibido.
+    if (patch.paymentMethod === 'Tarjeta') next.cashReceived = '';
+    setOrder(next);
+    if (submitted) setErrors(validateCheckout({ items: cart, total, ...next }));
+  };
+
+  const resetOrder = () => {
+    clearCart();
+    setOrder(emptyOrder);
+    setErrors({});
+    setSubmitted(false);
+  };
+
+  const handleClear = () => {
+    confirmAction({
+      title: 'Vaciar pedido',
+      message: '¿Quitar todos los productos del pedido?',
+      confirmLabel: 'Vaciar',
+      onConfirm: resetOrder,
+    });
+  };
+
+  const handleCharge = () => {
+    setSubmitted(true);
+    const found = validateCheckout({ items: cart, total, ...order });
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    const table = order.serviceType === 'Mesa' ? `Mesa ${Number(order.tableNumber)}` : 'Para llevar';
+    const isCash = order.paymentMethod === 'Efectivo';
+    const cash = isCash ? parseAmount(order.cashReceived) : null;
+    const change = isCash ? cash - total : null;
+
+    const lines = [
+      `${table} · ${count} ${count === 1 ? 'artículo' : 'artículos'}`,
+      `Total: ${formatCurrency(total)}`,
+      isCash ? `Efectivo: ${formatCurrency(cash)} · Cambio: ${formatCurrency(change)}` : 'Pago con tarjeta',
+    ];
+    if (order.note.trim()) lines.push(`Nota: ${order.note.trim()}`);
+
+    confirmAction({
+      title: 'Confirmar venta',
+      message: lines.join('\n'),
+      confirmLabel: 'Cobrar',
+      destructive: false,
+      onConfirm: () => {
+        const sale = addSale({
+          items: cart,
+          table,
+          note: order.note.trim(),
+          payment: order.paymentMethod,
+          cashReceived: cash,
+          change,
+          cashier: business.cashier,
+        });
+        setSheetOpen(false);
+        resetOrder();
+        notify(
+          '¡Venta registrada! 🌮',
+          isCash
+            ? `${sale.id} · Entrega ${formatCurrency(change)} de cambio.`
+            : `${sale.id} · Cobrado ${formatCurrency(total)} con tarjeta.`,
+        );
+      },
+    });
+  };
 
   return (
     <ScreenContainer
       header={
         <Header
-          title="Nueva venta"
-          subtitle="Mesa 4 · Cajero: Roger"
-          actions={[{ icon: 'trash-outline', label: 'Vaciar', onPress: () => comingSoon('Vaciar el pedido') }]}
+          title="Vender"
+          subtitle={count > 0 ? `${count} en el pedido · ${formatCurrency(total)}` : 'Toca un producto para agregarlo'}
+          actions={
+            count > 0 ? [{ icon: 'trash-outline', label: 'Vaciar pedido', onPress: handleClear }] : []
+          }
         />
       }
       footer={
-        <View style={styles.cart}>
-          <View style={styles.cartHeader}>
-            <Text style={styles.cartTitle}>Pedido actual</Text>
-            <Text style={styles.cartCount}>{items} artículos</Text>
+        count > 0 ? (
+          <View style={styles.bar}>
+            <Pressable
+              onPress={() => setSheetOpen(true)}
+              style={({ pressed }) => [styles.barButton, pressed && { opacity: 0.85 }]}
+              accessibilityRole="button"
+              accessibilityLabel="Ver pedido y cobrar"
+            >
+              <View style={styles.barCount}>
+                <Text style={styles.barCountText}>{count}</Text>
+              </View>
+              <Text style={styles.barText}>Ver pedido y cobrar</Text>
+              <Text style={styles.barTotal}>{formatCurrency(total)}</Text>
+              <Ionicons name="chevron-up" size={18} color="#FFF" />
+            </Pressable>
           </View>
-          {cart.map((item) => (
-            <View key={item.productId} style={styles.cartRow}>
-              <Text style={styles.cartQty}>{item.qty}×</Text>
-              <Text style={styles.cartName} numberOfLines={1}>
-                {item.name}
-              </Text>
-              <Text style={styles.cartPrice}>{formatCurrency(item.price * item.qty)}</Text>
-            </View>
-          ))}
-          <View style={styles.payments}>
-            {paymentMethods.map((m) => (
-              <Chip key={m} label={m} selected={payment === m} onPress={() => setPayment(m)} />
-            ))}
-          </View>
-          <Button
-            title={`Cobrar ${formatCurrency(cartTotal(cart))}`}
-            icon="cash-outline"
-            onPress={() => comingSoon('Cobrar')}
-          />
-        </View>
+        ) : null
       }
     >
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {categories.map((c) => (
-          <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
+          <Chip
+            key={c}
+            label={c === 'Todos' ? c : `${categoryEmoji[c]} ${c}`}
+            selected={category === c}
+            onPress={() => setCategory(c)}
+          />
         ))}
       </ScrollView>
 
-      <View style={styles.grid}>
-        {visible.map((p) => {
-          const inCart = cart.find((i) => i.productId === p.id);
-          return (
-            <Pressable
+      {visible.length === 0 ? (
+        <Text style={styles.empty}>No hay productos disponibles en esta categoría.</Text>
+      ) : (
+        <View style={styles.grid}>
+          {visible.map((p) => (
+            <ProductTile
               key={p.id}
-              disabled={!p.available}
-              onPress={() => comingSoon('Agregar al pedido')}
-              style={({ pressed }) => [
-                styles.tile,
-                inCart && styles.tileActive,
-                !p.available && styles.tileDisabled,
-                pressed && { opacity: 0.7 },
-              ]}
-            >
-              {inCart ? (
-                <View style={styles.qtyBadge}>
-                  <Text style={styles.qtyText}>{inCart.qty}</Text>
-                </View>
-              ) : null}
-              <Text style={styles.emoji}>{categoryEmoji[p.category]}</Text>
-              <Text style={styles.tileName} numberOfLines={2}>
-                {p.name}
-              </Text>
-              <Text style={styles.tilePrice}>
-                {p.available ? formatCurrency(p.price) : 'Agotado'}
-              </Text>
-              {p.available ? (
-                <View style={styles.addIcon}>
-                  <Ionicons name="add" size={16} color="#FFF" />
-                </View>
-              ) : null}
-            </Pressable>
-          );
-        })}
-      </View>
+              product={p}
+              emoji={categoryEmoji[p.category]}
+              qty={qtyOf(p.id)}
+              onPress={() => addToCart(p)}
+            />
+          ))}
+        </View>
+      )}
+
+      <OrderSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        items={cart}
+        total={total}
+        order={order}
+        onChangeOrder={updateOrder}
+        errors={errors}
+        paymentMethods={paymentMethods}
+        onIncrement={(id) => changeQty(id, 1)}
+        onDecrement={(id) => changeQty(id, -1)}
+        onRemove={removeFromCart}
+        onCharge={handleCharge}
+      />
     </ScreenContainer>
   );
 }
@@ -102,60 +191,33 @@ export default function SellScreen() {
 const styles = StyleSheet.create({
   chips: { gap: spacing.sm, paddingBottom: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  tile: {
-    width: '47%',
-    flexGrow: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    minHeight: 120,
+  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  bar: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  tileActive: { borderColor: colors.primary },
-  tileDisabled: { opacity: 0.4 },
-  emoji: { fontSize: 30, marginBottom: spacing.xs },
-  tileName: { color: colors.text, fontWeight: '700', fontSize: 14 },
-  tilePrice: { color: colors.primary, fontWeight: '800', fontSize: 15, marginTop: spacing.xs },
-  addIcon: {
-    position: 'absolute',
-    right: spacing.md,
-    bottom: spacing.md,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.primary,
+  barButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
-  qtyBadge: {
-    position: 'absolute',
-    right: spacing.sm,
-    top: spacing.sm,
-    minWidth: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.secondary,
+  barCount: {
+    minWidth: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  qtyText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
-  cart: {
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  cartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cartTitle: { color: colors.text, fontWeight: '800', fontSize: 16 },
-  cartCount: { color: colors.textMuted, fontSize: 13 },
-  cartRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  cartQty: { color: colors.primary, fontWeight: '800', width: 28 },
-  cartName: { color: colors.text, flex: 1 },
-  cartPrice: { color: colors.text, fontWeight: '600' },
-  payments: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginVertical: spacing.xs },
+  barCountText: { color: '#FFF', fontWeight: '900' },
+  barText: { color: '#FFF', fontWeight: '800', fontSize: 16, flex: 1 },
+  barTotal: { color: '#FFF', fontWeight: '900', fontSize: 17 },
 });
