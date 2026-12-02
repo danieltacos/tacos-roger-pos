@@ -22,7 +22,7 @@ export default function SaleRow({ sale, onPress, showDate }) {
         </Text>
         <Text style={styles.meta}>
           {showDate ? `${formatDate(sale.date)} · ` : ''}
-          {formatTime(sale.date)} · {count} artículos · {sale.payment}
+          {formatTime(sale.date)} · {count} {count === 1 ? 'artículo' : 'artículos'} · {sale.payment}
         </Text>
       </View>
       <View style={styles.right}>

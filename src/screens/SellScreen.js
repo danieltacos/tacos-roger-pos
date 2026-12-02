@@ -93,6 +93,7 @@ export default function SellScreen() {
       onConfirm: () => {
         const sale = addSale({
           items: cart,
+          total,
           table,
           note: order.note.trim(),
           payment: order.paymentMethod,

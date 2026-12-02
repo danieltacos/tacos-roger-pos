@@ -4,7 +4,7 @@ import { ScreenContainer, Header, StatCard, Card, SectionTitle, SaleRow, Badge }
 import { useApp } from '../context/AppContext';
 import { ROUTES } from '../navigation/routes';
 import { colors, spacing, radius } from '../utils/theme';
-import { formatCurrency, saleTotal } from '../utils/format';
+import { formatCurrency, saleTotal, isToday } from '../utils/format';
 
 const QUICK_ACTIONS = [
   { icon: 'cart', label: 'Nueva venta', route: ROUTES.SELL, color: colors.primary },
@@ -16,9 +16,7 @@ const QUICK_ACTIONS = [
 export default function HomeScreen({ navigation }) {
   const { business, sales, supplies } = useApp();
 
-  // "Hoy" = el día de la venta más reciente en los datos de ejemplo.
-  const today = sales[0].date.slice(0, 10);
-  const todaySales = sales.filter((s) => s.date.startsWith(today) && s.status === 'Pagada');
+  const todaySales = sales.filter((s) => isToday(s.date) && s.status === 'Pagada');
   const todayTotal = todaySales.reduce((sum, s) => sum + saleTotal(s), 0);
   const lowStock = supplies.filter((s) => s.stock < s.minStock);
 
@@ -91,13 +89,17 @@ export default function HomeScreen({ navigation }) {
         actionLabel="Ver todas"
         onAction={() => navigation.navigate(ROUTES.SALES)}
       />
-      {sales.slice(0, 3).map((sale) => (
-        <SaleRow
-          key={sale.id}
-          sale={sale}
-          onPress={() => navigation.navigate(ROUTES.SALE_DETAIL, { saleId: sale.id })}
-        />
-      ))}
+      {sales.length === 0 ? (
+        <Text style={styles.empty}>Aún no hay ventas. ¡A vender! 🌮</Text>
+      ) : (
+        sales.slice(0, 3).map((sale) => (
+          <SaleRow
+            key={sale.id}
+            sale={sale}
+            onPress={() => navigation.navigate(ROUTES.SALE_DETAIL, { saleId: sale.id })}
+          />
+        ))
+      )}
     </ScreenContainer>
   );
 }
@@ -126,4 +128,5 @@ const styles = StyleSheet.create({
   alertCard: { gap: spacing.sm },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   alertText: { color: colors.text, flex: 1 },
+  empty: { color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.lg },
 });

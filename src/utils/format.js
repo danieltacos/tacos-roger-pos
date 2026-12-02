@@ -26,6 +26,14 @@ export const toLocalISO = (date = new Date()) => {
   );
 };
 
-export const saleTotal =(sale) => sale.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+// ¿La fecha (ISO local) es de hoy?
+export const isToday = (iso, now = new Date()) => iso.slice(0, 10) === toLocalISO(now).slice(0, 10);
+
+// Folio con ceros a la izquierda: 7 → "V-0007".
+export const formatFolio = (n) => `V-${String(n).padStart(4, '0')}`;
+
+// Total de la venta: usa el guardado al cobrar; si no existe, lo calcula.
+export const saleTotal = (sale) =>
+  sale.total ?? sale.items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
 export const cartTotal = (cart) => cart.reduce((sum, item) => sum + item.price * item.qty, 0);

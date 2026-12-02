@@ -1,73 +1,7 @@
-export const paymentMethods = ['Efectivo', 'Tarjeta'];
+// Las ventas reales se guardan en AsyncStorage (ver src/context/AppContext.js).
+// Aquí solo quedan catálogos y datos de ejemplo para Reportes.
 
-export const sales = [
-  {
-    id: 'V-0128',
-    date: '2026-11-29T21:42:00',
-    payment: 'Efectivo',
-    table: 'Mesa 3',
-    status: 'Pagada',
-    items: [
-      { productId: 'p2', name: 'Taco de adobada', price: 17, qty: 6 },
-      { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 1 },
-      { productId: 'p11', name: 'Agua de jamaica (litro)', price: 30, qty: 1 },
-    ],
-  },
-  {
-    id: 'V-0127',
-    date: '2026-11-29T21:15:00',
-    payment: 'Tarjeta',
-    table: 'Para llevar',
-    status: 'Pagada',
-    items: [
-      { productId: 'p1', name: 'Taco de bistec', price: 17, qty: 10 },
-      { productId: 'p15', name: 'Orden de cebollitas', price: 20, qty: 1 },
-    ],
-  },
-  {
-    id: 'V-0126',
-    date: '2026-11-29T20:50:00',
-    payment: 'Efectivo',
-    table: 'Mesa 1',
-    status: 'Pagada',
-    items: [
-      { productId: 'p6', name: 'Taco de tripa', price: 19, qty: 4 },
-      { productId: 'p13', name: 'Refresco 355 ml', price: 25, qty: 2 },
-    ],
-  },
-  {
-    id: 'V-0125',
-    date: '2026-11-29T20:22:00',
-    payment: 'Tarjeta',
-    table: 'Mesa 5',
-    status: 'Cancelada',
-    items: [{ productId: 'p8', name: 'Quesadilla', price: 17, qty: 3 }],
-  },
-  {
-    id: 'V-0124',
-    date: '2026-11-28T22:05:00',
-    payment: 'Efectivo',
-    table: 'Mesa 2',
-    status: 'Pagada',
-    items: [
-      { productId: 'p2', name: 'Taco de adobada', price: 17, qty: 12 },
-      { productId: 'p10', name: 'Agua de jamaica (medio litro)', price: 20, qty: 3 },
-      { productId: 'p15', name: 'Orden de cebollitas', price: 20, qty: 1 },
-    ],
-  },
-  {
-    id: 'V-0123',
-    date: '2026-11-28T21:30:00',
-    payment: 'Tarjeta',
-    table: 'Para llevar',
-    status: 'Pagada',
-    items: [
-      { productId: 'p9', name: 'Quesadilla con carne', price: 25, qty: 2 },
-      { productId: 'p5', name: 'Taco de cabeza', price: 17, qty: 5 },
-      { productId: 'p14', name: 'Refresco 500 ml', price: 30, qty: 1 },
-    ],
-  },
-];
+export const paymentMethods = ['Efectivo', 'Tarjeta'];
 
 // Datos de ejemplo para Reportes.
 export const weeklySales = [
