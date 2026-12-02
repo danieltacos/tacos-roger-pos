@@ -1,0 +1,229 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="24.0.0">
+  <diagram id="navegacion-tacos-roger" name="Navegación">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1250" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Título -->
+        <mxCell id="title" value="&lt;b&gt;Tacos el Roger POS — Diagrama de navegación&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 13px;&quot; color=&quot;#6F6258&quot;&gt;React Navigation: Stack raíz (native-stack) que contiene las pestañas (bottom-tabs) y las pantallas secundarias&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontColor=#302620;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Arranque de la app -->
+        <mxCell id="app" value="&lt;b&gt;App.js&lt;/b&gt;&lt;br&gt;SafeAreaProvider → AppProvider (Context + AsyncStorage) → AppNavigator&lt;br&gt;&lt;font color=&quot;#6F6258&quot;&gt;Mientras se cargan los datos guardados se muestra LoadingScreen&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#302620;strokeColor=#302620;fontColor=#FFFAF1;fontSize=12;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="560" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Contenedor: Stack raíz -->
+        <mxCell id="stack" value="&lt;b&gt;Stack raíz&lt;/b&gt; · createNativeStackNavigator · headerShown: false (cada pantalla usa el componente Header)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F0E6;strokeColor=#79132A;strokeWidth=2;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=14;fontColor=#79132A;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="1620" height="800" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-app-stack" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#302620;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="1" source="app" target="stack">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Contenedor: Tabs -->
+        <mxCell id="tabs" value="&lt;b&gt;Tabs&lt;/b&gt; (ruta «Tabs») · createBottomTabNavigator · barra de pestañas inferior" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#B71C3A;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=14;fontColor=#B71C3A;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="70" y="250" width="1080" height="330" as="geometry" />
+        </mxCell>
+
+        <!-- Pestañas -->
+        <mxCell id="tab-home" value="&lt;b&gt;🏠 Inicio&lt;/b&gt;&lt;br&gt;&lt;i&gt;HomeScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Dashboard del día + Footer&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#B71C3A;strokeColor=#79132A;fontColor=#FFFAF1;fontSize=13;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="360" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tab-sell" value="&lt;b&gt;🛒 Vender&lt;/b&gt;&lt;br&gt;&lt;i&gt;SellScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Punto de venta&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B71C3A;strokeWidth=2;fontColor=#302620;fontSize=13;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="310" y="360" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tab-sales" value="&lt;b&gt;🧾 Ventas&lt;/b&gt;&lt;br&gt;&lt;i&gt;SalesScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Historial · Hoy / Todas&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B71C3A;strokeWidth=2;fontColor=#302620;fontSize=13;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="360" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tab-inventory" value="&lt;b&gt;📦 Inventario&lt;/b&gt;&lt;br&gt;&lt;i&gt;InventoryScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Insumos y stock bajo&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B71C3A;strokeWidth=2;fontColor=#302620;fontSize=13;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="730" y="360" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tab-menu" value="&lt;b&gt;🍴 Menú&lt;/b&gt; (ruta «Menu»)&lt;br&gt;&lt;i&gt;MenuScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Productos por categoría&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B71C3A;strokeWidth=2;fontColor=#302620;fontSize=13;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="940" y="360" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Modal del pedido -->
+        <mxCell id="order-sheet" value="&lt;b&gt;OrderSheet&lt;/b&gt; (Modal)&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;Resumen del pedido, mesa / para llevar, nota, pago, cambio y «Cobrar»&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3D6;strokeColor=#F9A825;strokeWidth=2;dashed=1;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="310" y="495" width="180" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Pantallas secundarias del Stack -->
+        <mxCell id="scr-about" value="&lt;b&gt;ℹ️ Acerca de&lt;/b&gt;&lt;br&gt;ruta «AcercaDe»&lt;br&gt;&lt;i&gt;AboutScreen&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="700" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scr-sale-detail" value="&lt;b&gt;🧾 Detalle de venta&lt;/b&gt;&lt;br&gt;ruta «DetalleVenta»&lt;br&gt;&lt;i&gt;SaleDetailScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;params: { saleId }&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="700" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scr-reports" value="&lt;b&gt;📊 Reportes&lt;/b&gt;&lt;br&gt;ruta «Reportes»&lt;br&gt;&lt;i&gt;ReportsScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;Hoy / Semana / Mes&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="700" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scr-supply-form" value="&lt;b&gt;🥩 Formulario de insumo&lt;/b&gt;&lt;br&gt;ruta «FormularioInsumo»&lt;br&gt;&lt;i&gt;SupplyFormScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;params: { supplyId? } (sin params = nuevo)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="700" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scr-supply-entry" value="&lt;b&gt;📥 Entrada de mercancía&lt;/b&gt;&lt;br&gt;ruta «EntradaMercancia»&lt;br&gt;&lt;i&gt;SupplyEntryScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;params: { supplyId? }&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="700" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scr-product-form" value="&lt;b&gt;🌮 Formulario de producto&lt;/b&gt;&lt;br&gt;ruta «FormularioProducto»&lt;br&gt;&lt;i&gt;ProductFormScreen&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot; color=&quot;#6F6258&quot;&gt;params: { productId?, category? }&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF1;strokeColor=#79132A;strokeWidth=2;fontColor=#302620;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="700" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Etiqueta de la fila de pantallas secundarias -->
+        <mxCell id="secondary-label" value="&lt;b&gt;Pantallas secundarias&lt;/b&gt; (se apilan encima de las pestañas · regresan con ← goBack)" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#79132A;" vertex="1" parent="1">
+          <mxGeometry x="100" y="660" width="700" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ====== Cambios de pestaña (desde Inicio, accesos rápidos) ====== -->
+        <mxCell id="e-home-sell" value="Nueva venta" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B71C3A;dashed=1;endArrow=block;endFill=1;fontSize=10;fontColor=#B71C3A;labelBackgroundColor=#FFFAF1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="tab-sell">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="330" />
+              <mxPoint x="400" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-home-sales" value="Ventas de hoy / Ver todas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B71C3A;dashed=1;endArrow=block;endFill=1;fontSize=10;fontColor=#B71C3A;labelBackgroundColor=#FFFAF1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="tab-sales">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="310" />
+              <mxPoint x="610" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-home-inventory" value="Inventario / Ver inventario" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B71C3A;dashed=1;endArrow=block;endFill=1;fontSize=10;fontColor=#B71C3A;labelBackgroundColor=#FFFAF1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="tab-inventory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="290" />
+              <mxPoint x="820" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-home-menu" value="Menú" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B71C3A;dashed=1;endArrow=block;endFill=1;fontSize=10;fontColor=#B71C3A;labelBackgroundColor=#FFFAF1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="tab-menu">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="290" />
+              <mxPoint x="1030" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ====== Modal ====== -->
+        <mxCell id="e-sell-sheet" value="Ver pedido y cobrar" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;strokeWidth=2;dashed=1;dashPattern=1 3;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#FFFAF1;" edge="1" parent="1" source="tab-sell" target="order-sheet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ====== Navegación a pantallas del Stack ====== -->
+        <mxCell id="e-home-about" value="ⓘ del encabezado&lt;br&gt;o Footer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="scr-about">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-home-detail" value="Últimas ventas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="scr-sale-detail">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="226" y="620" />
+              <mxPoint x="388" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-home-reports" value="Reportes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="scr-reports">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="253" y="640" />
+              <mxPoint x="635" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-home-entry" value="Alerta de stock bajo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-home" target="scr-supply-entry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="295" y="445" />
+              <mxPoint x="295" y="600" />
+              <mxPoint x="1130" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-sales-detail" value="Tocar una venta" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-sales" target="scr-sale-detail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sales-reports" value="📊 encabezado" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.6;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-sales" target="scr-reports">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-inv-form" value="+ nuevo / tocar insumo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-inventory" target="scr-supply-form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-inv-entry" value="Registrar entrada / +" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=0.9;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-inventory" target="scr-supply-entry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="892" y="560" />
+              <mxPoint x="1190" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-form-entry" value="Registrar entrada" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="scr-supply-form" target="scr-supply-entry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-menu-product" value="+ nuevo / tocar producto" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#79132A;endArrow=block;endFill=1;fontSize=10;fontColor=#302620;labelBackgroundColor=#F5F0E6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tab-menu" target="scr-product-form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ====== Leyenda ====== -->
+        <mxCell id="legend" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E3D8C5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="100" y="840" width="1460" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="&lt;b&gt;Leyenda&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#302620;" vertex="1" parent="1">
+          <mxGeometry x="120" y="850" width="200" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg-tab-a" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="890" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-tab-b" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="890" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-tab" value="" style="endArrow=block;endFill=1;html=1;strokeColor=#B71C3A;dashed=1;" edge="1" parent="1" source="lg-tab-a" target="lg-tab-b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-tab-text" value="Cambio de pestaña (navigate a una ruta del Tab Navigator)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#302620;" vertex="1" parent="1">
+          <mxGeometry x="220" y="882" width="400" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg-stack-a" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="925" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-stack-b" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="925" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-stack" value="" style="endArrow=block;endFill=1;html=1;strokeColor=#79132A;" edge="1" parent="1" source="lg-stack-a" target="lg-stack-b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-stack-text" value="Abre una pantalla secundaria del Stack (se apila; ← regresa)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#302620;" vertex="1" parent="1">
+          <mxGeometry x="220" y="917" width="400" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg-modal-a" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="890" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-modal-b" value="" style="text;html=1;" vertex="1" parent="1">
+          <mxGeometry x="780" y="890" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-modal" value="" style="endArrow=block;endFill=1;html=1;strokeColor=#F9A825;strokeWidth=2;dashed=1;dashPattern=1 3;" edge="1" parent="1" source="lg-modal-a" target="lg-modal-b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lg-modal-text" value="Abre un Modal dentro de la misma pantalla (no es una ruta)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#302620;" vertex="1" parent="1">
+          <mxGeometry x="800" y="882" width="420" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg-note" value="Las 5 pestañas siempre están disponibles en la barra inferior. Todas las pantallas secundarias regresan con la flecha ← del encabezado (navigation.goBack). Los formularios regresan solos al guardar o eliminar." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#6F6258;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="700" y="912" width="840" height="46" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
