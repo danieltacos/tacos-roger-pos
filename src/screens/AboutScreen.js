@@ -1,65 +1,79 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer, Header, Card } from '../components';
-import { useApp } from '../context/AppContext';
-import { colors, spacing } from '../utils/theme';
+import { ScreenContainer, Header, Card, SectionTitle } from '../components';
+import { colors, spacing, radius } from '../utils/theme';
+import { appInfo, projectInfo, projectCredits } from '../data/project';
 
 const FEATURES = [
-  { icon: 'cart-outline', text: 'Toma de pedidos y cobro rápido' },
-  { icon: 'receipt-outline', text: 'Historial y detalle de ventas' },
-  { icon: 'cube-outline', text: 'Control de insumos e inventario' },
-  { icon: 'restaurant-outline', text: 'Administración del menú' },
-  { icon: 'stats-chart-outline', text: 'Reportes del negocio' },
+  { icon: 'cart-outline', text: 'Toma de pedidos y cobro con cálculo de cambio' },
+  { icon: 'receipt-outline', text: 'Historial de ventas con ticket y cancelación' },
+  { icon: 'restaurant-outline', text: 'Administración del menú y sus precios' },
+  { icon: 'cube-outline', text: 'Inventario de insumos con descuento automático' },
+  { icon: 'stats-chart-outline', text: 'Dashboard y reportes por periodo' },
 ];
 
-export default function AboutScreen({ navigation }) {
-  const { business } = useApp();
+function InfoRow({ icon, label, value }) {
+  return (
+    <View style={styles.infoRow}>
+      <View style={styles.infoIcon}>
+        <Ionicons name={icon} size={18} color={colors.primary} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
+      </View>
+    </View>
+  );
+}
 
+export default function AboutScreen({ navigation }) {
   return (
     <ScreenContainer header={<Header title="Acerca de" onBack={navigation.goBack} />}>
       <View style={styles.hero}>
         <View style={styles.logo}>
           <Text style={styles.logoEmoji}>🌮</Text>
         </View>
-        <Text style={styles.appName}>Tacos el Roger POS</Text>
-        <Text style={styles.version}>Versión {business.version}</Text>
+        <Text style={styles.appName}>{appInfo.name}</Text>
+        <View style={styles.versionPill}>
+          <Text style={styles.versionText}>Versión {appInfo.version}</Text>
+        </View>
       </View>
 
-      <Card style={styles.list}>
-        <Text style={styles.description}>
-          Punto de venta e inventario hecho a la medida para la taquería. Rápido en el
-          mostrador, claro en las cuentas.
-        </Text>
+      <SectionTitle title="Descripción" />
+      <Card style={styles.card}>
+        <Text style={styles.description}>{appInfo.description}</Text>
         {FEATURES.map((f) => (
-          <View key={f.text} style={styles.row}>
+          <View key={f.text} style={styles.feature}>
             <Ionicons name={f.icon} size={18} color={colors.primary} />
-            <Text style={styles.rowText}>{f.text}</Text>
+            <Text style={styles.featureText}>{f.text}</Text>
           </View>
         ))}
       </Card>
 
-      <Card style={styles.list}>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Negocio</Text>
-          <Text style={styles.infoValue}>{business.name}</Text>
-        </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Tecnología</Text>
-          <Text style={styles.infoValue}>React Native + Expo</Text>
-        </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Estado</Text>
-          <Text style={styles.infoValue}>Prototipo visual (datos de ejemplo)</Text>
-        </View>
+      <SectionTitle title="Proyecto" />
+      <Card style={styles.card}>
+        {projectCredits.map((c) => (
+          <InfoRow key={c.label} {...c} />
+        ))}
+        <InfoRow icon="business-outline" label="Institución" value={projectInfo.institution} />
       </Card>
 
-      <Text style={styles.footer}>Hecho con 🌶️ para Tacos el Roger</Text>
+      <SectionTitle title="Información técnica" />
+      <Card style={styles.card}>
+        <InfoRow icon="code-slash-outline" label="Tecnología" value={appInfo.tech} />
+        <InfoRow icon="pricetag-outline" label="Versión" value={appInfo.version} />
+      </Card>
+
+      <Text style={styles.footer}>
+        {projectInfo.institution} · {projectInfo.term}
+      </Text>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.xs },
+  flex: { flex: 1 },
+  hero: { alignItems: 'center', paddingVertical: spacing.lg, gap: spacing.sm },
   logo: {
     width: 96,
     height: 96,
@@ -67,17 +81,32 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
   logoEmoji: { fontSize: 48 },
-  appName: { color: colors.text, fontSize: 22, fontWeight: '900' },
-  version: { color: colors.textMuted },
-  list: { gap: spacing.md },
+  appName: { color: colors.text, fontSize: 24, fontWeight: '900' },
+  versionPill: {
+    backgroundColor: `${colors.primary}22`,
+    borderColor: `${colors.primary}66`,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+  },
+  versionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  card: { gap: spacing.md },
   description: { color: colors.textMuted, lineHeight: 21 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  rowText: { color: colors.text },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
-  infoLabel: { color: colors.textMuted },
-  infoValue: { color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  footer: { color: colors.textDim, textAlign: 'center', marginTop: spacing.lg },
+  feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  featureText: { color: colors.text, flex: 1 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  infoIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoLabel: { color: colors.textMuted, fontSize: 12 },
+  infoValue: { color: colors.text, fontWeight: '700', fontSize: 15 },
+  footer: { color: colors.textDim, textAlign: 'center', marginTop: spacing.md, fontSize: 12 },
 });

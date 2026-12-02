@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer, Header, StatCard, Card, SectionTitle, SaleRow } from '../components';
+import { ScreenContainer, Header, StatCard, Card, SectionTitle, SaleRow, Footer } from '../components';
 import { useApp } from '../context/AppContext';
 import { ROUTES } from '../navigation/routes';
 import { colors, spacing, radius } from '../utils/theme';
@@ -163,6 +163,8 @@ export default function HomeScreen({ navigation }) {
           />
         ))
       )}
+
+      <Footer onPress={() => navigation.navigate(ROUTES.ABOUT)} />
     </ScreenContainer>
   );
 }

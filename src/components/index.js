@@ -10,6 +10,7 @@ export { default as SectionTitle } from './SectionTitle';
 export { default as SaleRow, statusColor } from './SaleRow';
 
 export { default as LoadingScreen } from './LoadingScreen';
+export { default as Footer } from './Footer';
 
 // Inventario
 export { default as SupplyRow } from './inventory/SupplyRow';

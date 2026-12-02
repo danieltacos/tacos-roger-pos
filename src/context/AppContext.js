@@ -17,7 +17,7 @@ import { computeConsumption, applyConsumption, round3 } from '../utils/inventory
 // El pedido actual (cart) vive solo en memoria.
 const AppContext = createContext(null);
 
-const business = { name: 'Tacos el Roger', cashier: 'Roger', version: '1.0.0' };
+const business = { name: 'Tacos el Roger', cashier: 'Roger' };
 
 const newId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
